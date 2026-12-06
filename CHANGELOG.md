@@ -1,3 +1,7 @@
+## v1.11.6
+
+* 修复健康检查返回首页的问题。`GET /health` 和 `HEAD /health` 现在直接返回 HTTP 204，避免探针关闭连接时产生静态文件流错误。
+
 ## v1.11.5
 * fix: Node.js 22 起删除 `crypto.createCipher` / `createDecipher`，项目 token 加解密改用 node-forge 的 `opensslDeriveBytes`，已有 token 仍可解密
 

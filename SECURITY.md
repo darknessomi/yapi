@@ -12,9 +12,9 @@ We provide security fixes for the following releases:
 | `1.11.x`         | ✅                   |
 | `< 1.11.0`       | ❌                   |
 
-If you run a Docker image, please include the image tag (e.g. `ghcr.io/darknessomi/yapi:1.11.5`) in your report.
+If you run a Docker image, please include the image tag (e.g. `ghcr.io/darknessomi/yapi:1.11.6`) in your report.
 
-若使用 Docker 镜像，请在报告中注明 tag（例如 `ghcr.io/darknessomi/yapi:1.11.5`）。
+若使用 Docker 镜像，请在报告中注明 tag（例如 `ghcr.io/darknessomi/yapi:1.11.6`）。
 
 ## Reporting a Vulnerability / 报告漏洞
 

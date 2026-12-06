@@ -8,6 +8,11 @@
 > 本 fork 仅以本仓库源码 + Docker Compose 方式部署和升级。
 
 ### 最近更新
+
+**v1.11.6** (2026-12-06)
+
+1. 健康检查 `/health` 直接返回 HTTP 204 空响应，避免 Kubernetes 探针触发首页文件流提前关闭的报错。
+
 **v1.11.5** (2026-11-13)
 1. 修复 Node.js 22 删除 `crypto.createCipher` 后项目 token 无法签发和解密的问题。密钥派生改用 node-forge 的 `opensslDeriveBytes`，已有 token 仍可解密
 
@@ -84,7 +89,7 @@ docker compose up -d
 # 访问 http://127.0.0.1:3000
 ```
 
-镜像地址：[ghcr.io/darknessomi/yapi](https://github.com/darknessomi/yapi/pkgs/container/yapi)，可用 tag 包括 `latest`、`1.11.5`、`1.11` 等，支持 `linux/amd64` 与 `linux/arm64`。如需固定版本，将 `docker-compose.yml` 中的 `:latest` 改为具体 tag。
+镜像地址：[ghcr.io/darknessomi/yapi](https://github.com/darknessomi/yapi/pkgs/container/yapi)，可用 tag 包括 `latest`、`1.11.6`、`1.11` 等，支持 `linux/amd64` 与 `linux/arm64`。如需固定版本，将 `docker-compose.yml` 中的 `:latest` 改为具体 tag。
 
 **方式二：本地源码构建**
 

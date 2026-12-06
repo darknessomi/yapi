@@ -15,6 +15,7 @@ const storageCreator = require('./utils/storage')
 require('./utils/notice')
 
 const Koa = require('koa');
+const health = require('./middleware/health');
 const koaStatic = require('koa-static');
 // const bodyParser = require('koa-bodyparser');
 const { koaBody } = require('koa-body');
@@ -27,6 +28,7 @@ const app = websockify(new Koa());
 app.proxy = true;
 yapi.app = app;
 
+app.use(health);
 // app.use(bodyParser({multipart: true}));
 app.use(koaBody({ multipart: true, jsonLimit: '2mb', formLimit: '1mb', textLimit: '1mb' }));
 app.use(mockServer);
