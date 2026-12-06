@@ -4,8 +4,11 @@ import health from '../../server/middleware/health.js';
 it.each(['GET', 'HEAD'])('%s /health completes before static files are served', method => {
   const ctx = { method, path: '/health', set: vi.fn() };
   const next = vi.fn();
+  const before = Date.now();
   health(ctx, next);
-  expect(ctx.status).toBe(204);
+  expect(ctx.body).toMatch(/^\d+$/);
+  expect(Number(ctx.body)).toBeGreaterThanOrEqual(before);
+  expect(Number(ctx.body)).toBeLessThanOrEqual(Date.now());
   expect(ctx.set).toHaveBeenCalledWith('Cache-Control', 'no-store');
   expect(next).not.toHaveBeenCalled();
 });

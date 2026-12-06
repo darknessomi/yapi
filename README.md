@@ -9,6 +9,10 @@
 
 ### 最近更新
 
+**v1.11.7** (2026-12-06)
+
+1. 健康检查 `GET /health` 现在返回 HTTP 200，正文为当前 Unix 毫秒时间戳（纯文本）。
+
 **v1.11.6** (2026-12-06)
 
 1. 健康检查 `/health` 直接返回 HTTP 204 空响应，避免 Kubernetes 探针触发首页文件流提前关闭的报错。
@@ -89,7 +93,7 @@ docker compose up -d
 # 访问 http://127.0.0.1:3000
 ```
 
-镜像地址：[ghcr.io/darknessomi/yapi](https://github.com/darknessomi/yapi/pkgs/container/yapi)，可用 tag 包括 `latest`、`1.11.6`、`1.11` 等，支持 `linux/amd64` 与 `linux/arm64`。如需固定版本，将 `docker-compose.yml` 中的 `:latest` 改为具体 tag。
+镜像地址：[ghcr.io/darknessomi/yapi](https://github.com/darknessomi/yapi/pkgs/container/yapi)，可用 tag 包括 `latest`、`1.11.7`、`1.11` 等，支持 `linux/amd64` 与 `linux/arm64`。如需固定版本，将 `docker-compose.yml` 中的 `:latest` 改为具体 tag。
 
 **方式二：本地源码构建**
 
