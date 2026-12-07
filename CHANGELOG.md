@@ -1,3 +1,9 @@
+## v1.20.0
+
+* 新增 PostgreSQL 16 后端。每个实例通过 `config.json` 的 `db.type` 选择数据库，省略时继续使用 MongoDB。两端均支持核心模型以及高级 Mock、统计、Wiki 和 Swagger 自动同步。
+* 新增 `npm run migrate:mongo-to-pg`，支持停写后的全量迁移、只读预检和独立复核。迁移保留原账号、Token、业务 ID、BSON ObjectId 和接口正文。脚本在事务内核对记录数量、主键和内容摘要，校验失败时回滚。
+* 源码和 Docker 启动时均检查所选数据库。空库自动创建管理员，已有库沿用原账号。切换数据库后，旧的 `init.lock` 不影响初始化。
+
 ## v1.11.7
 
 * `GET /health` 返回 HTTP 200 和当前 Unix 毫秒时间戳（纯文本）。`HEAD /health` 返回相同的状态和响应头，正文为空。

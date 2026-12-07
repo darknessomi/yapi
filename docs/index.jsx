@@ -1,7 +1,6 @@
 ---
 banner:
   name: 'YApi'
-  desc: '社区维护 fork：修复依赖兼容性，升级至 Node 20 / MongoDB 6，提供开箱即用的 Docker Compose 部署方案'
   btns: 
     - { name: '开始', href: './documents/index.html', primary: true }
     - { name: 'Github >', href: 'https://github.com/darknessomi/yapi' }
@@ -28,6 +27,7 @@ footer:
 ---
 {
   (function(){
+    banner.desc = props.config.description
     banner.caption = '当前版本: v' + props.config.version
     return <div>
       <Homepage banner={banner} features={features} />

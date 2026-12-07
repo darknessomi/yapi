@@ -14,6 +14,10 @@
 
 ## Q2 怎么快速迁移旧项目？
 
+迁移整套 YApi 并保留账号、成员和项目 ID 时，可复用原 MongoDB，或执行 MongoDB 到 PostgreSQL 的全量迁移。[数据库迁移步骤](https://github.com/darknessomi/yapi#从-mongodb-迁移到-postgresql)
+
+从已有网站导入接口定义时，可以用 HAR 文件。
+
 第一步. 使用 Chrome 浏览器开发者工具录制功能
 
 第二步 录制当前项目所有请求，导出到 har 文件
@@ -33,13 +37,9 @@
 ## Q5 部署不成功怎么办？
 
 1. 确保 node 为 22.23.5、24.22.3 或 26.13.1 及以上，请运行 `node -v` 查看版本号
-2. 确保 mongodb 版本 >= 6，请运行 `mongod --version` 查看版本号
-3. 确保安装了 npm, 运行 npm -v 查看版本号
-4. 确保安装了 git,运行 git --version 查看版本号
+2. 核对 `config.json` 的 `db.type`、地址、库名和账号。从应用所在的主机或容器测试连接。MongoDB 6+ 可以用 `mongosh` 执行 `db.version()`，PostgreSQL 16 可以用 `psql` 执行 `SHOW server_version`。
+3. 查看后端日志。PostgreSQL 首次启动时，应用账号需要在目标数据库中创建 `yapi` schema 的权限。如果日志提示已有业务数据却缺少管理员，先核对连接的数据库和原管理员账号。[数据库配置与迁移](https://github.com/darknessomi/yapi#选择数据库)
 
-确认版本号没问题，请删除原有的安装文件和数据库，重新安装。
-如果还是无法安装，请不要选择最新的版本，可选择上一个版本或上上一个版本等，最新版本出问题的概率会比较大。
+## Q6 怎样配置 MongoDB 认证？
 
-## Q6 部署YApi遇到mongodb认证问题？
-
-* <a href="http://blog.csdn.net/ll657418802/article/details/50846313?locationNum=7" _blank="target">mongodb3.03以上开启认证,解决程序认证连接报错以及第三方客户端无法认证问题</a>
+在 `db.DATABASE` 中填业务库名，在 `db.user` 和 `db.pass` 中填数据库账号。如果账号创建在 `admin` 库，另设 `"authSource": "admin"`。使用 `db.connectString` 时也可以通过 URI 指定认证库，例如 `mongodb://mongo:27017/yapi?authSource=admin`。

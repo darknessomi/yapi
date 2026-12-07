@@ -45,7 +45,7 @@ class interfaceCat extends baseModel {
       .find({
         project_id: project_id
       })
-      .sort({ index: 1 })
+      .sort({ index: 1, _id: 1 })
       .exec();
   }
 

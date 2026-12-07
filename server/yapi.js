@@ -15,7 +15,7 @@ function loadConfig() {
   throw new Error('config.json not found');
 }
 
-const config = loadConfig();
+let config;
 
 let insts = new Map();
 let mail;
@@ -24,13 +24,7 @@ const WEBROOT = path.resolve(__dirname, '..'); //路径
 const WEBROOT_SERVER = __dirname;
 const WEBROOT_RUNTIME = path.resolve(__dirname, '../..');
 const WEBROOT_LOG = path.join(WEBROOT_RUNTIME, 'log');
-const WEBCONFIG = config;
 
-fs.ensureDirSync(WEBROOT_LOG);
-
-if (WEBCONFIG.mail && WEBCONFIG.mail.enable) {
-  mail = nodemailer.createTransport(WEBCONFIG.mail);
-}
 
 /**
  * 获取一个model实例，如果不存在则创建一个新的返回
@@ -61,10 +55,20 @@ let r = {
   WEBROOT_SERVER: WEBROOT_SERVER,
   WEBROOT_RUNTIME: WEBROOT_RUNTIME,
   WEBROOT_LOG: WEBROOT_LOG,
-  WEBCONFIG: WEBCONFIG,
+  get WEBCONFIG() {
+    if (!config) {
+      config = loadConfig();
+      fs.ensureDirSync(WEBROOT_LOG);
+    }
+    return config;
+  },
+  get mail() {
+    const settings = this.WEBCONFIG.mail;
+    if (!mail && settings && settings.enable) mail = nodemailer.createTransport(settings);
+    return mail;
+  },
   getInst: getInst,
   delInst: delInst,
   getInsts: insts
 };
-if (mail) r.mail = mail;
 module.exports = r;

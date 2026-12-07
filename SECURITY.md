@@ -9,12 +9,13 @@ We provide security fixes for the following releases:
 | Version / 版本 | Supported / 是否支持 |
 | ---------------- | -------------------- |
 | `latest` (GHCR)  | ✅                   |
+| `1.20.x`         | ✅                   |
 | `1.11.x`         | ✅                   |
 | `< 1.11.0`       | ❌                   |
 
-If you run a Docker image, please include the image tag (e.g. `ghcr.io/darknessomi/yapi:1.11.7`) in your report.
+If you run a Docker image, include its full tag and the database backend in your report. For a Compose installation, `docker compose images yapi` shows the image in use.
 
-若使用 Docker 镜像，请在报告中注明 tag（例如 `ghcr.io/darknessomi/yapi:1.11.7`）。
+若使用 Docker 镜像，请在报告中注明完整镜像标签和数据库类型。Compose 部署可用 `docker compose images yapi` 查看当前镜像。
 
 ## Reporting a Vulnerability / 报告漏洞
 
@@ -58,7 +59,7 @@ The following are generally **not** treated as code vulnerabilities in this repo
 
 以下问题通常 **不** 视为本仓库的代码漏洞：
 
-- Deployment misconfiguration (e.g. unchanged default admin password, MongoDB exposed to the public internet, missing reverse-proxy TLS) / 部署配置不当（如未修改默认管理员密码、MongoDB 暴露公网、未配置反向代理 TLS）
+- Deployment misconfiguration (e.g. unchanged default admin password, a database exposed to the public internet, missing reverse-proxy TLS) / 部署配置不当（如未修改默认管理员密码、数据库暴露公网、未配置反向代理 TLS）
 - Vulnerabilities in upstream dependencies with no practical exploit path in YApi / 上游依赖漏洞且无法在 YApi 中实际利用
 - Issues in third-party plugins under `exts/` unless bundled and enabled by default / `exts/` 下第三方插件的问题（除非默认打包启用）
 - Original [YMFE/yapi](https://github.com/YMFE/yapi) or YApi Pro upstream — report those to their respective maintainers if still relevant / 原版 [YMFE/yapi](https://github.com/YMFE/yapi) 或 YApi Pro 上游问题，请向对应维护方报告
@@ -80,7 +81,7 @@ YApi is intended for **internal network deployment**. At minimum:
 YApi 面向 **内网部署**。至少应做到：
 
 - Change the default admin password immediately after first login / 首次登录后立即修改默认管理员密码
-- Do not expose YApi or MongoDB directly to the public internet / 不要将 YApi 或 MongoDB 直接暴露到公网
+- Restrict direct access to YApi and the database to the internal network / 将 YApi 和数据库的直接访问限制在内网
 - Restrict network access (VPN, firewall, reverse proxy with authentication) / 限制网络访问（VPN、防火墙、带鉴权的反向代理）
 - Keep Docker images and dependencies up to date / 及时更新 Docker 镜像与依赖
-- Back up MongoDB regularly / 定期备份 MongoDB
+- Back up the selected MongoDB or PostgreSQL database regularly / 定期备份当前使用的 MongoDB 或 PostgreSQL 数据库

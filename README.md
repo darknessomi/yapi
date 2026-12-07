@@ -9,6 +9,11 @@
 
 ### 最近更新
 
+**v1.20.0** (2026-12-07)
+
+- 新增 PostgreSQL 16 支持。现有 MongoDB 实例可直接升级，继续使用原配置和账号。[数据库配置](#选择数据库)
+- 提供 MongoDB 到 PostgreSQL 的全量迁移命令，支持停写预检、事务内校验和迁移后复核。[迁移步骤](#从-mongodb-迁移到-postgresql)
+
 **v1.11.7** (2026-12-06)
 
 1. 健康检查 `GET /health` 现在返回 HTTP 200，正文为当前 Unix 毫秒时间戳（纯文本）。
@@ -58,6 +63,8 @@
 
 YApi 是<strong>高效</strong>、<strong>易用</strong>、<strong>功能强大</strong>的 api 管理平台，旨在为开发、产品、测试人员提供更优雅的接口管理服务。可以帮助开发者轻松创建、发布、维护 API，YApi 还为用户提供了优秀的交互体验，开发人员只需利用平台提供的接口数据写入工具以及简单的点击操作就可以实现接口的管理。
 
+当前社区版的安装、数据库配置和升级方式见[内网部署手册](docs/devops/index.md)。在仓库根目录安装项目依赖后，运行 `npm run docs` 可生成 `static/doc/` 文档站。首次构建会下载 YDoc 4.1.3。
+
 文档（原作者，仅供功能参考）：
 <p><a target="_blank" href="https://hellosean1025.github.io/yapi">hellosean1025.github.io/yapi</a></p>
 
@@ -93,7 +100,7 @@ docker compose up -d
 # 访问 http://127.0.0.1:3000
 ```
 
-镜像地址：[ghcr.io/darknessomi/yapi](https://github.com/darknessomi/yapi/pkgs/container/yapi)，可用 tag 包括 `latest`、`1.11.7`、`1.11` 等，支持 `linux/amd64` 与 `linux/arm64`。如需固定版本，将 `docker-compose.yml` 中的 `:latest` 改为具体 tag。
+预编译镜像支持 `linux/amd64` 和 `linux/arm64`。固定版本时，将 Compose 中的 `:latest` 改成 GHCR 已发布的完整版本标签。1.20.0 源码可直接按下文构建。[已发布镜像](https://github.com/darknessomi/yapi/pkgs/container/yapi)
 
 **方式二：本地源码构建**
 
@@ -106,7 +113,7 @@ docker compose -f docker-compose.build.yml up -d --build
 # 访问 http://127.0.0.1:3000
 ```
 
-首次启动会自动初始化数据库并创建管理员账号（由 `docker/start.sh` 完成，通过 `init.lock` 保证只初始化一次）。
+服务会检查配置所指向的数据库，在空库中创建管理员。已有管理员沿用原账号和密码。
 
 默认管理员账号：
 
@@ -120,12 +127,11 @@ docker compose logs -f yapi        # 查看日志
 docker compose restart yapi        # 重启服务
 docker compose stop                # 停止服务
 docker compose down                # 停止并移除容器（保留数据）
-docker compose down -v             # 停止并清除 MongoDB 数据（慎用）
 ```
 
 ### 升级
 
-升级不会影响已有数据（数据存于 `mongo-data` 数据卷）。
+升级到 1.20.0 时，继续使用原 Compose 项目名、数据库配置和数据卷即可沿用原数据。仓库示例分别使用 `mongo-data` 和 `postgres-data`。原 MongoDB 配置可省略 `db.type`。如需同时更换数据库，请先完成[停写迁移](#从-mongodb-迁移到-postgresql)。
 
 **预编译镜像方式（推荐）：**
 
@@ -141,9 +147,11 @@ git pull                                                      # 拉取本仓库�
 docker compose -f docker-compose.build.yml up -d --build yapi # 重新构建并启动
 ```
 
+使用 PostgreSQL 示例部署的实例，将上面的 Compose 文件名替换为 `docker-compose.postgresql.yml`。
+
 ### 配置
 
-配置文件位于 `docker/config.json`（以只读方式挂载到容器内 `/yapi/config.json`），可按需修改端口、数据库连接、邮件、通行密钥等。修改后执行 `docker compose up -d yapi` 重启生效（无需 rebuild）。
+Compose 部署使用 `docker/config.json`（MongoDB）或 `docker/config.postgresql.json`（PostgreSQL），均挂载到容器内的 `/yapi/config.json`。修改后用原 Compose 文件重新创建 `yapi` 服务，使新配置生效。
 
 源码部署时，在项目根目录创建 `config.json`（可参考 `config_example.json`）。
 
@@ -165,6 +173,37 @@ docker compose -f docker-compose.build.yml up -d --build yapi # 重新构建并�
   }
 }
 ```
+
+#### 选择数据库
+
+`config.json` 的 `db.type` 接受 `mongodb` 和 `postgresql`。已有配置省略此字段时使用 MongoDB。每个进程只连接选定的数据库，修改配置后重启。两种驱动都支持 `db.connectString` 或 `servername`、`port`、`DATABASE`、`user`、`pass`。MongoDB 支持 `authSource`，PostgreSQL 的 TLS 设置可通过 `db.options.ssl` 传入。连接串中的用户名和密码按 URI 规则编码。
+
+源码连接 PostgreSQL 16 时，将示例复制为 `config.json`，把 `db.servername` 改为服务器可访问的地址。密码可在 `db.pass` 中填写，也可通过 `PGPASSWORD` 提供。先创建目标数据库，并允许连接账号在其中创建 `yapi` schema。[PostgreSQL 配置示例](docker/config.postgresql.json)
+
+全新 Docker 部署先在运行 Compose 的终端设置并导出环境变量 `YAPI_POSTGRES_PASSWORD`，再启动 PostgreSQL 和 YApi。迁入已有 MongoDB 数据时，先按下一节只启动目标数据库。[PostgreSQL Compose 示例](docker-compose.postgresql.yml)
+
+```bash
+docker compose -f docker-compose.postgresql.yml up -d --build
+```
+
+#### 从 MongoDB 迁移到 PostgreSQL
+
+在仓库已忽略的 `runtime/` 目录准备两个含 `db` 配置段的私有文件 `mongo.json` 和 `pg.json`。源账号需要读取集合和数据，目标配置须指定 `"type": "postgresql"`。目标应是已创建且 YApi 业务表为空的 PostgreSQL 数据库。使用仓库 Compose 示例时，先运行 `docker compose -f docker-compose.postgresql.yml up -d postgres`，让目标业务表保持为空。
+
+1. 备份 MongoDB。停止所有连接源库的 YApi 实例、同步任务及其他写入者，保留 MongoDB 运行。
+2. 在能够访问两端数据库的源码目录安装依赖（`npm ci`），依次运行以下命令。仓库的 Compose 示例只在容器网络内开放数据库端口，配置中的主机名须能从执行脚本的位置访问。预检和独立复核都只读。导入使用一个 PostgreSQL 事务，脚本中断或校验失败会回滚，可以修正后重跑。
+
+```bash
+npm run migrate:mongo-to-pg -- --source-config runtime/mongo.json --target-config runtime/pg.json --dry-run
+npm run migrate:mongo-to-pg -- --source-config runtime/mongo.json --target-config runtime/pg.json
+npm run migrate:mongo-to-pg -- --source-config runtime/mongo.json --target-config runtime/pg.json --verify-only
+```
+
+3. 核对逐集合的数量与 SHA-256 摘要后，将 YApi 配置切到目标库，重启并用原账号检查项目和接口。保留源库备份。开放 PG 写入后，直接切回旧库只能恢复到停写时点。
+
+脚本迁移核心模型、内置插件集合及 ID 计数器。业务字段写入独立列，嵌套数据用 JSONB，原始请求和响应正文用文本列。历史扩展字段、子文档 ID 和 BSON 类型信息随记录保存。遇到未知非空集合、唯一键冲突或无法映射的字段时，脚本输出集合与记录 ID 并以非零状态退出。
+
+在一次性测试实例的应用容器内运行 `YAPI_TEST_BASE=http://localhost:3000 npm run test:db`，可以重复执行双端相同的 HTTP 和模型回归。迁移回归通过 `YAPI_TEST_MONGO_URI` 和 `YAPI_TEST_PG_URI` 指定测试服务器，执行 `npm run test:migration`。该用例创建并清理随机命名的测试库。
 
 #### 通行密钥配置（`passkey`）
 
@@ -202,7 +241,7 @@ v1.11.0 起支持 WebAuthn 通行密钥。生产环境**必须**显式配置 `pa
 
 ## 从旧版升级到本 fork
 
-如果你之前用 **原版 YApi / YApi Pro**（无论是 `yapi-pro-cli` 部署，还是原作者的 Docker 镜像）安装过，迁移到本 fork 时**数据不需要做任何转换**：YApi 的所有项目、接口、用户数据都存在 MongoDB 中，本 fork 与旧版的数据结构兼容（`server/install.js` 只创建管理员和索引，不修改业务数据）。升级本质上只是**用本 fork 的代码连接到你原来的 MongoDB**。
+原版 YApi / YApi Pro 用户升级到本 fork 后可以继续使用原 MongoDB。让新版本连接原来的数据库，项目、接口和用户账号即可继续使用。若要改用 PostgreSQL 16，请先完成[全量迁移与复核](#从-mongodb-迁移到-postgresql)。
 
 > ⚠️ 操作前务必备份数据库：`mongodump --db yapi --out ./yapi-backup`
 
@@ -217,14 +256,14 @@ pm2 stop yapi          # 或停止你原来的启动方式
 
 # 3. 准备 config.json，db 指向你原来的 MongoDB（地址/端口/库名保持和旧版一致）
 
-# 4. 安装依赖（不要再执行 node server/install.js，数据库已初始化过）
-npm install
+# 4. 安装新版本依赖
+npm ci
 
 # 5. 启动
 node server/app.js     # 或 pm2 start server/app.js --name yapi
 ```
 
-要点：**不要重新跑 `install.js`**，否则会因管理员邮箱唯一索引冲突而报错；旧库里已有数据，直接启动即可。
+1.20.0 启动时会检查所选数据库。已有管理员的库沿用原账号，空库按 `adminAccount` 创建管理员。业务库已有数据却缺少管理员时，服务会报错并停止，便于核对连接配置和原账号。
 
 ### 方式二：切换到本 fork 的 Docker Compose
 
@@ -238,23 +277,21 @@ node server/app.js     # 或 pm2 start server/app.js --name yapi
 docker compose up -d yapi
 ```
 
-`docker/start.sh` 会先尝试 `install.js`，因管理员已存在而失败后，自动检测到旧管理员账号存在，跳过初始化并正常启动——所以连旧库不会重复初始化数据。
-
 **B. 把旧数据导入本 fork 的 MongoDB 容器**
 
 ```bash
 # 旧库导出
 mongodump --uri "mongodb://<旧地址>:27017/yapi" --out ./yapi-backup
 
-# 启动本 fork（先用自带 mongo 服务）
-docker compose up -d
+# 先启动空的目标 MongoDB
+docker compose up -d mongo
 
 # 导入到容器内的 mongo
-docker compose cp ./yapi-backup yapi-mongo-1:/tmp/yapi-backup
+docker compose cp ./yapi-backup mongo:/tmp/yapi-backup
 docker compose exec mongo mongorestore --db yapi /tmp/yapi-backup/yapi
 ```
 
-导入完成后重启 yapi 服务即可：`docker compose restart yapi`。
+导入完成后，运行 `docker compose up -d yapi` 启动应用。
 
 ### 升级后的账号密码
 
@@ -266,21 +303,20 @@ docker compose exec mongo mongorestore --db yapi /tmp/yapi-backup/yapi
 
 ### 环境要求
 * Node.js 22.23.5、24.22.3 或 26.13.1 及以上（见 `package.json` 的 `engines`）。这些版本已包含 [2026-11-11 Node.js 安全发布](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases) 的修复；更低的 22、24、26 版本不接受
-* MongoDB 6+
+* MongoDB 6+ 或 PostgreSQL 16，并创建对应数据库。
 * git
 
 ### 步骤
 
 ```bash
 # 1. 安装依赖
-npm install
+npm ci
 
-# 2. 准备 config.json（参考 docker/config.json，将 db.servername 改为本机 MongoDB 地址，如 127.0.0.1）
+# 2. 新装 MongoDB 示例。使用 PostgreSQL 时把源文件换成 docker/config.postgresql.json
+cp config_example.json config.json
+# 编辑 config.json，填写主机可访问的数据库地址、库名和账号
 
-# 3. 初始化数据库（仅首次）
-node server/install.js
-
-# 4. 启动服务
+# 3. 启动服务，自动检查数据库结构和管理员
 node server/app.js
 # 或使用 npm start
 ```

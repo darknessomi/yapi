@@ -11,7 +11,7 @@ module.exports = {
         "home": '<img src="./images/logo_header@2x.png" /> &nbsp;YAPI', 
         "homeUrl": "./index.html", 
         "keywords": "api管理,接口管理,接口文档,api文档",
-        "description": "YApi 可视化接口管理平台社区维护 fork：修复依赖兼容性，升级至 Node 22 / MongoDB 6，提供开箱即用的 Docker Compose 部署方案。"
+        "description": require('./package.json').description
     },
     "options": {
         "foldcode": false,
@@ -151,7 +151,7 @@ module.exports = {
     "title": "内网部署",
     "banner": {
         "title": "内网部署",
-        "description": "部署 YApi 平台是非常容易的，即便您不懂 nodejs 或者 mongodb"
+        "description": "使用 Docker Compose 或源码部署 YApi，配置 MongoDB 或 PostgreSQL。"
     },
     "compile": "markdown",
     "menuLevel": 2,

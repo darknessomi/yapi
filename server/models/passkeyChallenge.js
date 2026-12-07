@@ -63,7 +63,7 @@ class passkeyChallengeModel extends baseModel {
     }
 
     if (record.expires_at < yapi.commons.time()) {
-      await this.model.deleteOne({ _id: record._id }).exec();
+      await this.model.deleteOne({ ...query, challenge: record.challenge, expires_at: record.expires_at }).exec();
       return null;
     }
 

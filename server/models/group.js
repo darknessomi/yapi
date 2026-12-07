@@ -96,15 +96,7 @@ class groupModel extends baseModel {
   }
 
   addMember(id, data) {
-    return this.model.updateMany(
-      {
-        _id: id
-      },
-      {
-        // $push: { members: data },
-        $push: { members: { $each: data } }
-      }
-    );
+    return this.model.appendMembers(id, data);
   }
 
   delMember(id, uid) {

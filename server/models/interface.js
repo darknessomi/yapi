@@ -177,7 +177,7 @@ class interfaceModel extends baseModel {
         project_id: project_id
       })
       .select(select)
-      .sort({ title: 1 })
+      .sort({ title: 1, _id: 1 })
       .exec();
   }
 
@@ -188,7 +188,7 @@ class interfaceModel extends baseModel {
       .find({
         project_id: project_id
       })
-      .sort({ title: 1 })
+      .sort({ title: 1, _id: 1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .select(
@@ -202,7 +202,7 @@ class interfaceModel extends baseModel {
       .find({
         project_id: project_id
       })
-      .sort({ title: 1 })
+      .sort({ title: 1, _id: 1 })
       .exec();
   }
 
@@ -219,7 +219,7 @@ class interfaceModel extends baseModel {
         catid: catid
       })
       .select(select)
-      .sort({ index: 1 })
+      .sort({ index: 1, _id: 1 })
       .exec();
   }
 
@@ -230,7 +230,7 @@ class interfaceModel extends baseModel {
       .find({
         catid: catid
       })
-      .sort({ index: 1 })
+      .sort({ index: 1, _id: 1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .select(
@@ -244,7 +244,7 @@ class interfaceModel extends baseModel {
     limit = parseInt(limit);
     return this.model
       .find(option)
-      .sort({index: 1})
+      .sort({ index: 1, _id: 1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .select(
@@ -268,7 +268,7 @@ class interfaceModel extends baseModel {
     return this.model
       .find(option)
       .select()
-      .sort({ title: 1 })
+      .sort({ title: 1, _id: 1 })
       .exec();
   }
 

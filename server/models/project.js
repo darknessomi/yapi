@@ -82,11 +82,14 @@ class projectModel extends baseModel {
   }
 
   handleEnvNullData(data){
+    if (!data) return data;
+    if (Array.isArray(data)) return data.map(this.handleEnvNullData);
     data = data.toObject();
     data.toObject = ()=> data;
     let isFix = false;
     if(Array.isArray(data.env)){
       data.env = data.env.map(item=>{
+        if (!Array.isArray(item.global)) return item;
         item.global = item.global.filter(g=>{
           if(!g || typeof g !== 'object'){
             isFix = true;
@@ -241,15 +244,7 @@ class projectModel extends baseModel {
   }
 
   addMember(id, data) {
-    return this.model.updateMany(
-      {
-        _id: id
-      },
-      {
-        // $push: { members: data }
-        $push: { members: { $each: data } }
-      }
-    );
+    return this.model.appendMembers(id, data);
   }
 
   delMember(id, uid) {

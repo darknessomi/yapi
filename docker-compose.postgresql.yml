@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: yapi
+      POSTGRES_USER: yapi
+      POSTGRES_PASSWORD: ${YAPI_POSTGRES_PASSWORD:?set YAPI_POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "yapi", "-d", "yapi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  yapi:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PGPASSWORD: ${YAPI_POSTGRES_PASSWORD:?set YAPI_POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./docker/config.postgresql.json:/yapi/config.json:ro
+
+volumes:
+  postgres-data:

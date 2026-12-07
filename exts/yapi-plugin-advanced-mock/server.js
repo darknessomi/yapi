@@ -2,7 +2,6 @@ const controller = require('./controller');
 const advModel = require('./advMockModel.js');
 const caseModel = require('./caseModel.js');
 const yapi = require('yapi.js');
-const mongoose = require('mongoose');
 const _ = require('underscore');
 const path = require('path');
 const lib = require(path.resolve(yapi.WEBROOT, 'common/lib.js'));
@@ -20,29 +19,6 @@ function arrToObj(arr) {
 }
 
 module.exports = function() {
-  yapi.connect.then(function() {
-    if (!mongoose.connection.db) {
-      yapi.commons.log('advanced-mock: mongodb not connected, skip index init');
-      return;
-    }
-    let Col = mongoose.connection.db.collection('adv_mock');
-    Col.createIndex({
-      interface_id: 1
-    });
-    Col.createIndex({
-      project_id: 1
-    });
-
-    let caseCol = mongoose.connection.db.collection('adv_mock_case');
-    caseCol.createIndex({
-      interface_id: 1
-    });
-    caseCol.createIndex({
-      project_id: 1
-    });
-  }).catch(err => {
-    yapi.commons.log('advanced-mock init failed: ' + err.message);
-  });
 
   async function checkCase(ctx, interfaceId) {
     let reqParams = Object.assign({}, ctx.query, ctx.request.body);

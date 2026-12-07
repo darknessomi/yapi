@@ -14,59 +14,43 @@ cp config_example.json config.json   # 复制完成后请修改相关配置
 vi config.json
 ```
 
-配置如下，主要配置 MongoDB 数据库，以及 Admin 账号。
+在项目根目录的 `config.json` 配置数据库和初始管理员。下面是本机 MongoDB 的最小示例。
 
 ```json
 {
-  "port": "3011",
+  "port": "3000",
   "adminAccount": "admin@admin.com",
   "db": {
+    "type": "mongodb",
     "servername": "127.0.0.1",
-    "DATABASE":  "yapi",
-    "port": 27017,
-    "user": "yapi",
-    "pass": "yapi123"
+    "DATABASE": "yapi",
+    "port": 27017
   },
-  "mail": {
-    "enable": true,
-    "host": "smtp.163.com",
-    "port": 465,
-    "from": "***@163.com",
-    "auth": {
-        "user": "***@163.com",
-        "pass": "*****"
-    }
-  }
+  "mail": { "enable": false }
 }
 ```
-> db.user 和 db.pass 是 mongodb 的用户名和密码，如果没有开启 mongo 认证功能，请删除这两个选项。
+MongoDB 开启认证时，补上 `db.user`、`db.pass` 和相应的 `authSource`。开发环境也可使用 PostgreSQL 16。先创建数据库，将 `docker/config.postgresql.json` 复制为 `config.json`，再填写本机可访问的地址、数据库名和账号。PostgreSQL 密码可以通过 `PGPASSWORD` 提供。[数据库配置](https://github.com/darknessomi/yapi#选择数据库)
 
 3. 安装依赖
 
 ```bash
-npm install
+npm ci
 ```
 
-4. 初始化
-
-```bash
-npm run install-server   # 安装程序会初始化数据库索引和管理员账号，管理员账号名可在 config.json 配置
-# 默认输出
-# 初始化管理员账号成功,账号名："admin@admin.com"，密码："yapi.pro"
-```
-
-5. 启动开发环境
+4. 启动开发环境
 
 ```bash
 npm run dev
 # 后端 + Vite 前端 dev server，浏览器访问 http://127.0.0.1:3000
 ```
 
+后端启动时检查所选数据库的结构和管理员。空库会创建 `adminAccount` 对应的账号，初始密码是 `yapi.pro`。已有库使用原账号。
+
 ## 技术栈说明
 
-后端： koa mongoose
+后端使用 Koa，MongoDB 通过 Mongoose 访问，PostgreSQL 通过 `pg` 访问。
 
-前端： react redux vite
+前端使用 React、Redux 和 Vite。
 
 ## 启动开发环境服务器
 

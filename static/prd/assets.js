@@ -1,1 +1,1 @@
-window.WEBPACK_ASSETS = {"manifest":{"js":"index@PEcsfET-.js"},"index.js":{"js":"index@PEcsfET-.js","css":"index@8-vrT4Ns.css"}};
+window.WEBPACK_ASSETS = {"manifest":{"js":"index@CsVQKoIK.js"},"index.js":{"js":"index@CsVQKoIK.js","css":"index@8-vrT4Ns.css"}};

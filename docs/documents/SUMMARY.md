@@ -1,6 +1,6 @@
 # YApi
 
-> 本 fork 由 [darknessomi/yapi](https://github.com/darknessomi/yapi) 社区维护，修复依赖兼容性并升级至 Node 22 / MongoDB 6。部署与升级说明见仓库 [README](https://github.com/darknessomi/yapi)。
+> 本社区版基于 Node.js 22。自 1.20.0 起，实例可选用 MongoDB 6 或 PostgreSQL 16，现有 MongoDB 数据可停写后迁移到 PostgreSQL。[部署与升级说明](https://github.com/darknessomi/yapi#选择数据库)
 
 ### 快速上手
 

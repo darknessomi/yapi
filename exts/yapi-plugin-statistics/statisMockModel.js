@@ -1,8 +1,8 @@
 /**
  * Created by gxl.gao on 2017/10/24.
  */
-const yapi = require('yapi.js');
-const baseModel = require('models/base.js');
+const yapi = require('../../server/yapi.js');
+const baseModel = require('../../server/models/base.js');
 
 class statisMockModel extends baseModel {
     getName() {
@@ -38,27 +38,12 @@ class statisMockModel extends baseModel {
     async getDayCount(timeInterval) {
         let end = timeInterval[1];
         let start = timeInterval[0];
-        let data = [];
-        const cursor = this.model.aggregate([
-            {
-                $match: {
-                    date: { $gt: start, $lte: end }
-                }
-            },
-            {
-                $group: {
-                    _id: '$date',  //$region is the column name in collection
-                    count: { $sum: 1 }
-                }
-            },
-            {
-                $sort: { _id: 1 }
-            }
-        ]).cursor({}).exec();
-		await cursor.eachAsync(doc => data.push(doc));
-		return data;
-
-	}
+        return this.model.aggregate([
+            { $match: { date: { $gt: start, $lte: end } } },
+            { $group: { _id: '$date', count: { $sum: 1 } } },
+            { $sort: { _id: 1 } }
+        ]).exec();
+    }
 
     list() {
         return this.model.find({}).select('date').exec();
